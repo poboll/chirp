@@ -156,7 +156,7 @@ footer .up{color:var(--dim)}
     <a class="lk" href="#ecosystem">生态</a>
     <a class="lk" href="#config">配置</a>
     <a class="btn ghost" href="https://github.com/poboll/chirp" target="_blank" rel="noopener">GitHub</a>
-    <a class="btn" href="https://github.com/poboll/chirp/releases/latest" target="_blank" rel="noopener">下载 v1.2.0</a>
+    <a class="btn" href="https://github.com/poboll/chirp/releases/latest" target="_blank" rel="noopener">下载 v1.2.1</a>
   </div>
 </nav>
 
@@ -192,7 +192,7 @@ footer .up{color:var(--dim)}
     <div class="grid">
       <div class="card"><svg fill="none" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M3 17l6-10 4 6 3-4 5 8"/></svg><h3>轻</h3><p>纯 AppKit + Swift Package，零第三方依赖；LSUIElement 无 Dock 图标，只住菜单栏。</p></div>
       <div class="card"><svg fill="none" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 3"/></svg><h3>省</h3><p>应用切换后防抖 3 秒；Companion 每 30 秒续期，旧云函数默认每 240 秒续期。</p></div>
-      <div class="card"><svg fill="none" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg><h3>稳</h3><p>正常时保持系统单色；失败后 5–60 秒退避重试，暂停取消重试。橙色表示等待或暂停，红色表示失败。睡眠唤醒补报，配置错误保留原文件。</p></div>
+      <div class="card"><svg fill="none" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg><h3>稳</h3><p>网络恢复或电脑唤醒后立即补报。请求失败后每隔 5–60 秒重试，暂停时停止重试。</p></div>
       <div class="card"><svg fill="none" stroke-width="1.5" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path stroke-linecap="round" d="M9 12l2 2 4-4"/></svg><h3>有图标</h3><p>优先使用图标 CDN。旧模式可回落本机图标；Companion 仅发送 HTTPS 图标（见 <a href="#tiers">说明</a>）。</p></div>
     </div>
   </div>
@@ -240,7 +240,7 @@ footer .up{color:var(--dim)}
   </div>
 </section>
 
-<section id="integration"><div class="wrap"><div class="sec-head"><div class="eyebrow">Integration · v1.2.0</div><h2>新版博客，直接接 Companion</h2><p>mx-core 内置接口 + Yohaku / Live Desk。旧版 chirp 1.1.0 不能直接使用新协议，请先更新。</p></div>
+<section id="integration"><div class="wrap"><div class="sec-head"><div class="eyebrow">Integration · v1.2.1</div><h2>新版博客，直接接 Companion</h2><p>mx-core 内置接口 + Yohaku / Live Desk。旧版 chirp 1.1.0 不能直接使用新协议，请先更新。</p></div>
 <div class="steps">
 <div class="step"><div class="l"><h3>确认后端能力</h3><p>公开读取，无需密钥</p></div><div><pre class="term">curl -fsS https://your-api.example.com/api/v3/companion/capabilities</pre><p>返回的 <code>presenceSchemaVersions</code> 应包含 <code>2</code>。后端升级不会自动把旧 key 转换为设备令牌。</p></div></div>
 <div class="step"><div class="l"><h3>配对这台 Mac</h3><p>只授权前台应用状态</p></div><div><p>在后台 Companion 设备管理生成配对码，仅勾选 <code>companion:presence:write</code>。在源码目录执行助手并交互输入配对码：</p><pre class="term">python3 scripts/pair-companion.py --api-base https://your-api.example.com/api/v3</pre><p>需要 Python 3。助手会备份旧配置，将设备令牌写入本机配置（0600），不会输出令牌。</p></div></div>
@@ -376,7 +376,7 @@ async function POST(ctx: Context) {
 <footer>
   <div class="wrap">
     <div>chirp. — 灵感来自 Innei 的 <a href="https://github.com/Innei/ProcessReporter" target="_blank" rel="noopener">ProcessReporter</a> · MIT License</div>
-    <div class="up">updated 2026-11-26 · v1.2.0</div>
+    <div class="up">updated 2026-12-26 · v1.2.1</div>
     <div><a href="https://github.com/poboll" target="_blank" rel="noopener">poboll</a> · <a href="https://blog.caiths.com" target="_blank" rel="noopener">blog.caiths.com</a></div>
   </div>
 </footer>
