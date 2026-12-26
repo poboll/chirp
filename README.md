@@ -125,7 +125,7 @@ curl -fsS -X POST -H 'Content-Type: application/json' \
 
 Companion 在暂停、睡眠与正常退出时发送清除请求；断网或强制退出时最迟等 90 秒租约失效。旧云函数模式停止上报后等待函数缓存到期，不发送清除。
 
-失败后自动按 5、10、20、40、60 秒退避重试，成功后重置；暂停会取消待执行重试。正常心跳独立运行，每次也会尝试续期。
+失败后自动按 5、10、20、40、60 秒退避重试，成功后重置；暂停会取消待执行重试。等待重试或正在上报时，心跳不会重复发送。网络恢复或电脑唤醒后，未暂停的客户端会立即尝试上报当前应用。
 
 
 
@@ -142,8 +142,8 @@ Companion 在暂停、睡眠与正常退出时发送清除请求；断网或强�
 
 ```bash
 swift test
-CHIRP_VERSION=1.2.0 bash scripts/build-app.sh --dist  # 仅打包
-CHIRP_VERSION=1.2.0 bash scripts/build-app.sh         # 本机安装
+CHIRP_VERSION=1.2.1 bash scripts/build-app.sh --dist  # 仅打包
+CHIRP_VERSION=1.2.1 bash scripts/build-app.sh         # 本机安装
 bash scripts/install-launch-agent.sh
 ```
 

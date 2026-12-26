@@ -6,7 +6,10 @@ final class IconProvider {
     private let config: Config
     private let session: URLSession
     private(set) var knownSlugs: Set<String> = []
-    private var lastFetchAt: Date?
+    private var nextFetch = Date.distantPast
+    private var fetching = false
+
+    deinit { session.invalidateAndCancel() }
 
     init(config: Config) {
         self.config = config
@@ -16,22 +19,25 @@ final class IconProvider {
     }
 
     func refreshManifestIfNeeded() {
-        if let last = lastFetchAt, Date().timeIntervalSince(last) < 86_400 { return }
+        guard !fetching, Date() >= nextFetch else { return }
         guard let url = URL(string: config.iconManifestUrl) else { return }
+        fetching = true
         let task = session.dataTask(with: url) { [weak self] data, response, _ in
-            guard let data,
-                (response as? HTTPURLResponse)?.statusCode == 200,
-                let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                let apps = obj["apps"] as? [String: String]
-            else { return }
-            self?.knownSlugs = Set(apps.values)
-            self?.lastFetchAt = Date()
+            let object = data.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
+            let slugs = (response as? HTTPURLResponse)?.statusCode == 200
+                ? (object?["apps"] as? [String: String]).map { Set($0.values) } : nil
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.fetching = false
+                if let slugs { self.knownSlugs = slugs }
+                self.nextFetch = Date().addingTimeInterval(slugs == nil ? 60 : 86_400)
+            }
         }
         task.resume()
     }
 
     /// 命中 CDN 时返回 (url, nil)；否则 (nil, dataURI)。
-    func icon(forApp name: String, bundleName: String?, localFallback: String?) -> (url: String?, base64: String?) {
+    func icon(forApp name: String, bundleName: String?, localFallback: @autoclosure () -> String?) -> (url: String?, base64: String?) {
         refreshManifestIfNeeded()
         for candidate in [name, bundleName ?? ""] {
             let slug = iconSlug(candidate)
@@ -39,6 +45,6 @@ final class IconProvider {
                 return ("\(config.iconBase)/\(slug).png", nil)
             }
         }
-        return (nil, localFallback)
+        return (nil, config.usesCompanion ? nil : localFallback())
     }
 }

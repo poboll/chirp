@@ -15,6 +15,14 @@ final class Reporter {
     private var sequence = UInt64(Date().timeIntervalSince1970 * 1000)
     private var generation = 0
     private var task: URLSessionDataTask?
+    private var sendingName: String?
+    var busy: Bool { task != nil }
+    func needsReport(_ name: String) -> Bool {
+        if busy { return sendingName != name }
+        return lastReportedName != name || lastError != nil
+    }
+
+    private var readTask: URLSessionDataTask?
     private(set) var lastReportedName: String?
     private(set) var lastSuccessAt: Date?
     private(set) var lastError: String?
@@ -23,12 +31,15 @@ final class Reporter {
         self.config = config
         let cfg = URLSessionConfiguration.ephemeral
         cfg.timeoutIntervalForRequest = 10
-        cfg.httpAdditionalHeaders = ["User-Agent": "chirp/1.2.0"]
+        cfg.timeoutIntervalForResource = 15
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
+        cfg.httpAdditionalHeaders = ["User-Agent": "chirp/\(version)"]
         self.session = session ?? URLSession(configuration: cfg, delegate: NoRedirectDelegate(), delegateQueue: nil)
     }
 
     func invalidate() {
         generation += 1
+        readTask?.cancel()
         task?.cancel()
         session.invalidateAndCancel()
     }
@@ -75,9 +86,10 @@ final class Reporter {
 
     func report(appName: String, iconUrl: String? = nil, iconBase64: String? = nil, force: Bool = false,
                 completion: ((Bool) -> Void)? = nil) {
-        if !force && appName == lastReportedName && lastError == nil { return }
+        if !force && !needsReport(appName) { return }
         do {
             let request = try makeReportRequest(appName: appName, iconUrl: iconUrl, iconBase64: iconBase64)
+            sendingName = appName
             send(request) { [weak self] ok in
                 if ok { self?.lastReportedName = appName; self?.lastSuccessAt = Date() }
                 completion?(ok)
@@ -90,7 +102,15 @@ final class Reporter {
 
     /// Higher sequence fences older in-flight updates when pausing or sleeping.
     func clear(completion: @escaping (Bool) -> Void) {
-        guard config.usesCompanion else { completion(true); return }
+        sendingName = nil
+        guard config.usesCompanion else {
+            generation += 1
+            task?.cancel()
+            task = nil
+            readTask?.cancel()
+            completion(true)
+            return
+        }
         var request = URLRequest(url: URL(string: config.endpoint + "/clear")!)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -104,10 +124,12 @@ final class Reporter {
     private func send(_ request: URLRequest, completion: @escaping (Bool) -> Void) {
         generation += 1
         let ticket = generation
+        readTask?.cancel()
         task?.cancel()
         task = session.dataTask(with: request) { [weak self] data, response, error in
             DispatchQueue.main.async {
                 guard let self, self.generation == ticket else { return }
+                self.task = nil
                 let code = (response as? HTTPURLResponse)?.statusCode ?? -1
                 let object = data.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
                 let failure = object?["error"] as? [String: Any]
@@ -158,11 +180,17 @@ final class Reporter {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
             request.httpBody = Data("{}".utf8)
         }
-        session.dataTask(with: request) { [weak self] data, response, _ in
+        let ticket = generation
+        readTask?.cancel()
+        readTask = session.dataTask(with: request) { [weak self] data, response, _ in
             let object = data.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
             let name = (response as? HTTPURLResponse)?.statusCode == 200
                 ? object.flatMap { Self.remoteName(from: $0, companion: self?.config.usesCompanion == true) } : nil
-            DispatchQueue.main.async { completion(name) }
-        }.resume()
+            DispatchQueue.main.async {
+                guard self?.generation == ticket else { return }
+                completion(name)
+            }
+        }
+        readTask?.resume()
     }
 }

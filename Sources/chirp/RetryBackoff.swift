@@ -8,3 +8,12 @@ struct RetryBackoff {
     }
     mutating func reset() { delay = 5 }
 }
+
+/// Ignore the monitor's initial snapshot and repeated "satisfied" notifications.
+struct NetworkRecovery {
+    private var previous: Bool?
+    mutating func restored(available: Bool) -> Bool {
+        defer { previous = available }
+        return available && previous == false
+    }
+}

@@ -173,3 +173,53 @@ final class ChirpTests: XCTestCase {
         wait(for: [done], timeout: 3)
     }
 }
+
+extension ChirpTests {
+    func testRecoveryOnlyFiresOnRestoredPath() {
+        var recovery = NetworkRecovery()
+        XCTAssertEqual([true, true, false, false, true, true, false, true].map {
+            recovery.restored(available: $0)
+        }, [false, false, false, false, true, false, false, true])
+    }
+
+    func testCompanionSkipsLocalIconEvenOnCacheMiss() {
+        var config = companion
+        config.iconManifestUrl = "http://["
+        let provider = IconProvider(config: config)
+        func encode() -> String? {
+            XCTFail("Companion must not encode a PNG")
+            return nil
+        }
+        XCTAssertNil(provider.icon(forApp: "Finder", bundleName: nil, localFallback: encode()).base64)
+        config = legacy
+        config.iconManifestUrl = "http://["
+        XCTAssertEqual(IconProvider(config: config).icon(forApp: "Finder", bundleName: nil,
+                                                       localFallback: "png").base64, "png")
+    }
+
+    func testSameAppCanRecoverAfterNetworkError() {
+        let reporter = Reporter(config: companion, session: mockSession())
+        let done = expectation(description: "recovered")
+        var attempts = 0
+        StubProtocol.handler = { _ in
+            attempts += 1
+            if attempts == 1 { throw URLError(.notConnectedToInternet) }
+            return (200, #"{"data":{"acceptedSequence":2}}"#)
+        }
+        reporter.report(appName: "Finder") { ok in
+            XCTAssertFalse(ok)
+            XCTAssertTrue(reporter.needsReport("Finder"))
+            reporter.report(appName: "Finder") { ok in
+                XCTAssertTrue(ok)
+                XCTAssertFalse(reporter.busy)
+                XCTAssertNil(reporter.lastError)
+                XCTAssertFalse(reporter.needsReport("Finder"))
+                done.fulfill()
+            }
+        }
+        XCTAssertTrue(reporter.busy)
+        XCTAssertFalse(reporter.needsReport("Finder"))
+        XCTAssertTrue(reporter.needsReport("Arc"))
+        wait(for: [done], timeout: 3)
+    }
+}
