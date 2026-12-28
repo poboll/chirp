@@ -9,7 +9,7 @@
 [![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
 [![macOS](https://img.shields.io/badge/macOS-13%2B-silver?style=flat-square)](Package.swift)
 
-[官网](https://chirp.caiths.com/) · [下载](https://github.com/poboll/chirp/releases/latest) · [问题反馈](https://github.com/poboll/chirp/issues)
+[官网](https://poboll.github.io/chirp/) · [下载](https://github.com/poboll/chirp/releases/latest) · [问题反馈](https://github.com/poboll/chirp/issues)
 
 ![chirp 菜单栏与下拉菜单](assets/menu-shot.png)
 
@@ -79,7 +79,7 @@ Companion 使用 schema `yohaku.companion.presence` v2，发送协议兼容头 `
 
 ## 旧博客：云函数
 
-在 mx-space 后台创建 POST 函数 `ps/update`。读分支接收空对象，写分支验证 `key`，写缓存并广播 `ps-update`。完整示例见[旧版接入文档](https://chirp.caiths.com/#legacy)。升级后若函数返回 500，应检查云函数运行环境，或随新主题迁移至 Companion。
+在 mx-space 后台创建 POST 函数 `ps/update`。读分支接收空对象，写分支验证 `key`，写缓存并广播 `ps-update`。完整示例见[旧版接入文档](https://poboll.github.io/chirp/#legacy)。升级后若函数返回 500，应检查云函数运行环境，或随新主题迁移至 Companion。
 
 `~/.config/chirp/config.json`：
 
