@@ -7,18 +7,15 @@
 <meta name="description" content="macOS 菜单栏小鸟：把你正在使用的软件实时报到博客。纯 AppKit，零依赖，支持新版 Companion 与旧云函数。">
 <meta property="og:title" content="chirp. — 菜单栏的报信小鸟">
 <meta property="og:description" content="macOS 菜单栏小鸟：把你正在使用的软件实时报到博客。纯 AppKit，支持 Companion v2 与旧云函数。">
-<meta property="og:image" content="https://chirp.caiths.com/og.png">
+<meta property="og:image" content="https://poboll.github.io/chirp/og.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://chirp.caiths.com/og.png">
-<link rel="canonical" href="https://chirp.caiths.com/">
+<meta name="twitter:image" content="https://poboll.github.io/chirp/og.png">
+<link rel="canonical" href="https://poboll.github.io/chirp/">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64 128x128 256x256">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#0a0a0a; --bg2:#0d0d0d; --fg:#ededed; --dim:#a1a1a1; --faint:#6e6e6e;
@@ -139,6 +136,38 @@ footer .up{color:var(--dim)}
   nav .lk{display:none}
 }
 @media(max-width:560px){.grid{grid-template-columns:1fr}.badges{gap:16px}}
+
+:root{--faint:#99999f;--bg:#0b0c0f;--bg2:#101115}
+html{scroll-padding-top:82px}
+.hero{padding:72px 0 0}
+.hero .glow{top:-75px}
+.eyebrow .dot{background:var(--amber);box-shadow:none}
+.actions{display:flex;justify-content:center;gap:12px}
+.actions .btn{padding:11px 21px;font-weight:600;font-size:15px}
+.actions .btn:first-child{background:var(--amber)}
+.platform{margin-top:14px;font:12px var(--mono);color:var(--dim)}
+.shot{padding-top:42px}
+.real-shot{max-width:780px;box-shadow:0 24px 65px #0008}
+.step>*{min-width:0}
+.install{width:100%;margin-top:14px}
+.install code{white-space:normal;overflow-wrap:anywhere}
+.step .term{white-space:pre-wrap;overflow-wrap:anywhere}
+.step p,.tier,td,.card{overflow-wrap:anywhere}
+:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
+@media(max-width:860px){
+ nav .lk[href="#install"]{display:block}
+ .hero{padding-top:50px}
+ .wrap{padding-inline:18px}
+ .step,.term,.flow{padding:16px}
+ section{padding:48px 0}
+ .shot{padding:32px 16px 38px}
+ .sub{font-size:16px;margin-bottom:24px}
+ nav .wrap{gap:10px}
+ .btn{white-space:nowrap;padding:6px 10px}
+ .actions .btn{padding:10px 14px;font-size:14px}
+}
+@media(max-width:450px){nav .btn:last-child{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -148,33 +177,25 @@ footer .up{color:var(--dim)}
     <a class="logo" href="#top"><img src="assets/icon.png" alt="chirp."><b>chirp</b><span>.</span></a>
     <span class="sp"></span>
     <a class="lk" href="#features">特性</a>
-    <a class="lk" href="#how">原理</a>
     <a class="lk" href="#install">安装</a>
     <a class="lk" href="#integration">接入</a>
-    <a class="lk" href="#api">接口</a>
-    <a class="lk" href="#security">权限</a>
-    <a class="lk" href="#ecosystem">生态</a>
     <a class="lk" href="#config">配置</a>
     <a class="btn ghost" href="https://github.com/poboll/chirp" target="_blank" rel="noopener">GitHub</a>
-    <a class="btn" href="https://github.com/poboll/chirp/releases/latest" target="_blank" rel="noopener">下载 v1.2.1</a>
+    <a class="btn" href="https://github.com/poboll/chirp/releases/latest" target="_blank" rel="noopener">版本记录</a>
   </div>
 </nav>
 
 <header class="hero" id="top">
   <div class="grid-bg"></div><div class="glow"></div>
   <div class="wrap">
-    <div class="eyebrow r"><span class="dot"></span>Open Source · MIT · macOS 13+</div>
+    <div class="eyebrow r"><span class="dot"></span>chirp. / Swift + AppKit</div>
     <h1 class="r r2">菜单栏的<em>报信小鸟</em></h1>
-    <p class="sub r r3">把你正在使用的软件实时报到博客。纯 AppKit，<b>零依赖</b>。新版 Companion 与旧云函数都能接，菜单栏一眼确认上报状态。</p>
-    <div class="r r4">
-      <div class="install"><span class="p">$</span><code>curl -fsSL https://raw.githubusercontent.com/poboll/chirp/main/scripts/install.sh | bash</code><button onclick="cp(this)">copy</button></div>
+    <p class="sub r r3">让博客显示你正在用的 Mac 应用。<br>只分享应用名和图标，随时可以暂停。</p>
+    <div class="actions">
+      <a class="btn" href="https://github.com/poboll/chirp/releases/latest/download/chirp-macos-arm64.zip">下载 Mac 版 ↓</a>
+      <a class="btn ghost" href="#install">安装与配对 →</a>
     </div>
-    <div class="badges r r5">
-      <div class="badge"><b>原生</b><span>Swift / AppKit</span></div>
-      <div class="badge"><b>0</b><span>第三方依赖</span></div>
-      <div class="badge"><b>3s</b><span>切换防抖</span></div>
-      <div class="badge"><b>30s</b><span>Companion 心跳</span></div>
-    </div>
+    <p class="platform">Apple Silicon · macOS 13+ · v1.2.1</p>
   </div>
 </header>
 
@@ -207,20 +228,19 @@ footer .up{color:var(--dim)}
   <div class="wrap">
     <div class="sec-head">
       <div class="eyebrow">Install</div>
-      <h2>一分钟装好</h2>
+      <h2>安装到 Mac</h2>
       <p>macOS 13+（Apple Silicon）。安装后按博客版本配置：新版使用 Companion 设备配对，旧版使用 ps/update 云函数。</p>
     </div>
     <div class="steps">
-      <div class="step"><div class="l"><h3>一键安装</h3><p>curl · release · launchagent</p></div>
-        <div><div class="term"><span class="p">$</span> curl -fsSL https://raw.githubusercontent.com/poboll/chirp/main/scripts/install.sh | bash</div></div></div>
-      <div class="step"><div class="l"><h3>旧版配置（可选）</h3><p>密钥只落本机 · 600 权限 · 不经 GitHub</p></div>
-        <div><div class="term"><span class="p">$</span> bash install.sh \
-    --endpoint <span class="c">https://your-blog.example.com/api/v3/fn/ps/update</span> \
-    --key <span class="c">与 snippet 一致的密钥</span></div>
-        <p style="margin-top:10px;font-size:13px;color:var(--dim)">不传参数也行：装好后点菜单栏小鸟 → 打开配置文件（⌘,）手动填。</p></div></div>
-      <div class="step"><div class="l"><h3>或从源码构建</h3><p>swift package · 两行</p></div>
-        <div><div class="term"><span class="p">$</span> sh scripts/build-app.sh            <span class="c"># 构建 + 安装</span>
-<span class="p">$</span> sh scripts/install-launch-agent.sh <span class="c"># 开机自启</span></div></div></div>
+      <div class="step"><div class="l"><h3>安装应用</h3><p>任选一种方式</p></div>
+        <div>解压下载的 ZIP，把 chirp.app 拖到「应用程序」。也可以在终端执行以下命令，自动安装并设置登录时启动。
+          <div class="install"><code>curl -fsSL https://raw.githubusercontent.com/poboll/chirp/main/scripts/install.sh | bash</code><button onclick="cp(this)">复制</button></div>
+        </div></div>
+      <div class="step"><div class="l"><h3>连接博客</h3></div>
+        <div>首次打开会生成配置模板。按下方<a href="#integration" style="color:var(--amber)">设备配对指南</a>连接 Companion，或填写旧云函数的地址和密钥。保存后重新打开应用。</div></div>
+      <div class="step"><div class="l"><h3>或从源码构建</h3><p>在源码目录中运行</p></div>
+        <div><div class="term"><span class="p">$</span> bash scripts/build-app.sh            <span class="c"># 构建 + 安装</span>
+<span class="p">$</span> bash scripts/install-launch-agent.sh <span class="c"># 开机自启</span></div></div></div>
     </div>
   </div>
 </section>
@@ -376,13 +396,13 @@ async function POST(ctx: Context) {
 <footer>
   <div class="wrap">
     <div>chirp. — 灵感来自 Innei 的 <a href="https://github.com/Innei/ProcessReporter" target="_blank" rel="noopener">ProcessReporter</a> · MIT License</div>
-    <div class="up">updated 2026-12-26 · v1.2.1</div>
+    <div class="up">updated 2026-12-28 · v1.2.1</div>
     <div><a href="https://github.com/poboll" target="_blank" rel="noopener">poboll</a> · <a href="https://blog.caiths.com" target="_blank" rel="noopener">blog.caiths.com</a></div>
   </div>
 </footer>
 
 <script>
-function cp(btn){
+async function cp(btn){
   const host = btn.closest('.term, .install, .flow') || btn.parentElement;
   let src = host.querySelector('code') || host;
   if (src === host) {                      // clone so the "copy" label is excluded
@@ -391,7 +411,11 @@ function cp(btn){
     src = clone;
   }
   const t = (src.textContent || '').replace(/\u00a0/g, ' ');
-  navigator.clipboard.writeText(t.trim()).then(()=>{ btn.textContent='copied'; setTimeout(()=>btn.textContent='copy',1600) });
+  try {
+    await navigator.clipboard.writeText(t.trim());
+    btn.textContent='已复制';
+  } catch { btn.textContent='请手动复制'; }
+  setTimeout(()=>btn.textContent='复制',1800);
 }
 </script>
 </body>
